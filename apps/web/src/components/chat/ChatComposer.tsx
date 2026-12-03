@@ -328,6 +328,7 @@ import {
   useSubmitAfterPreparingImages,
 } from "./preparingComposerImages";
 import { HELD_COMPOSER_SEND_BANNER_ID } from "./ComposerHeldSendBanner";
+import { capSelection, capSend } from "../nemo/nemoSaveMode";
 import { ComposerControlsBar } from "./ComposerControlsBar";
 import { composerCommandKeyHandler } from "./composerCommandKey";
 import { promptSuggestionToAccept, usePromptSuggestion } from "./usePromptSuggestion";
@@ -3746,15 +3747,14 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         reviewComments: composerReviewComments,
         threadContexts: composerThreadContexts,
         environmentContexts: composerEnvironmentContexts,
-        selectedPromptEffort,
-        selectedModelSelection,
+        ...capSend(routeThreadRef, routeKind, selectedModelSelection, selectedPromptEffort),
         multipleModelSelections:
           routeKind === "draft" && multipleModelSelections !== null
             ? multipleModelSelections.map((selection) =>
                 selection.instanceId === selectedModelSelection.instanceId &&
                 selection.model === selectedModelSelection.model
-                  ? selectedModelSelection
-                  : selection,
+                  ? capSelection(routeThreadRef, selectedModelSelection)
+                  : capSelection(routeThreadRef, selection),
               )
             : null,
         providerAvailable:
@@ -3826,6 +3826,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       multipleModelSelections,
       setMultipleModelSelections,
       routeKind,
+      routeThreadRef,
       noProviderAvailable,
       providerSendBlockReason,
       selectedPromptEffort,
