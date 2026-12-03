@@ -12,6 +12,7 @@ import { useContext } from "react";
 import { type ComposerThreadTarget, useComposerDraftStore } from "../../composerDraftStore";
 import { environmentThreadShells, threadEnvironment } from "../../state/threads";
 import { useOrchestrationCommand } from "../../state/use-orchestration-command";
+import { useNemoStore } from "../nemo/nemoStore";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 
 /** Sets an existing thread's composer pick on the thread, so any next turn runs on it. */
@@ -22,6 +23,7 @@ export function useApplyThreadModelPick() {
   });
   return async (target: ComposerThreadTarget) => {
     if (typeof target === "string") return;
+    useNemoStore.getState().setEffortRestore(target, null);
     const store = useComposerDraftStore.getState();
     const draft = store.draftsByThreadKey[scopedThreadKey(target)];
     if (!draft?.modelSelectionExplicit || !draft.activeProvider) return;

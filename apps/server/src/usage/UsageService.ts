@@ -8,6 +8,8 @@ import {
   type ServerSettings as ServerSettingsValue,
   type UsageProviderKind,
   type UsageSource,
+  type UsageModelRateInput,
+  type UsageModelRateResult,
   type UsagePricing,
   type UsageSummary,
   type UsageSummaryInput,
@@ -53,7 +55,9 @@ import {
 import {
   createOverrideRateTable,
   isUnlistedModel,
+  lookupRate,
   parseRateTable,
+  ratesPerMillion,
   type RateTable,
 } from "./usagePricing.ts";
 import {
@@ -172,6 +176,9 @@ export class UsageService extends Context.Service<
   {
     readonly readSummary: (input: UsageSummaryInput) => Effect.Effect<UsageSummary, UsageReadError>;
     readonly refreshRates: Effect.Effect<UsagePricing>;
+    readonly readModelRate: (
+      input: UsageModelRateInput,
+    ) => Effect.Effect<UsageModelRateResult, UsageReadError>;
   }
 >()("t3/usage/UsageService") {}
 
@@ -366,6 +373,20 @@ export const make = Effect.gen(function* () {
         }),
     ),
   );
+
+  const readModelRate = Effect.fn("UsageService.readModelRate")(function* ({
+    model,
+  }: UsageModelRateInput) {
+    const settings = yield* readSettings;
+    const target = resolveModelAliases(settings.usageModelAliases).get(model) ?? model;
+    const override = createOverrideRateTable(settings.usagePriceOverrides).get(target.trim());
+    if (override === undefined) {
+      yield* ensureRates(false);
+      yield* refreshForUnlistedModels(new Set([target]));
+    }
+    const rate = override ?? lookupRate(rates, target);
+    return { rate: rate === null ? null : ratesPerMillion(rate) };
+  });
 
   // Only enabled instances, and only those the user allowed; the rest are never read.
   const usageInstances = Effect.fn("UsageService.usageInstances")(function* <Config>(
@@ -1349,7 +1370,7 @@ export const make = Effect.gen(function* () {
     return yield* Deferred.await(deferred);
   });
 
-  return { readSummary, refreshRates, awaitPersisted } as const;
+  return { readSummary, refreshRates, readModelRate, awaitPersisted } as const;
 });
 
 export const layer = Layer.effect(UsageService, make);

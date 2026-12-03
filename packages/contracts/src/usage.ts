@@ -122,6 +122,23 @@ export const UsagePricing = Schema.Struct({
 });
 export type UsagePricing = typeof UsagePricing.Type;
 
+export const UsageModelRateInput = Schema.Struct({ model: TrimmedNonEmptyString });
+export type UsageModelRateInput = typeof UsageModelRateInput.Type;
+
+/** USD per million tokens at the model's standard tier. */
+export const UsageModelRate = Schema.Struct({
+  input: Schema.Number,
+  output: Schema.Number,
+  cacheRead: Schema.Number,
+  cacheWrite: Schema.Number,
+  cacheWrite1h: Schema.Number,
+});
+export type UsageModelRate = typeof UsageModelRate.Type;
+
+/** A null rate means the model has no known price. */
+export const UsageModelRateResult = Schema.Struct({ rate: Schema.NullOr(UsageModelRate) });
+export type UsageModelRateResult = typeof UsageModelRateResult.Type;
+
 /**
  * Matches a provider's original model ID, before usage model aliases apply. Omit provider to
  * match any; a string provider lets older clients carry selectors for providers they lack.

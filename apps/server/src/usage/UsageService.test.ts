@@ -635,6 +635,52 @@ describe("UsageService", () => {
     }).pipe(Effect.scoped),
   );
 
+  it.effect("reads one model's rate, with the user's price override first", () =>
+    Effect.gen(function* () {
+      const { home, settings } = yield* setup;
+      yield* Effect.gen(function* () {
+        const service = yield* UsageService.make;
+        assert.deepStrictEqual(yield* service.readModelRate({ model: "claude-listed" }), {
+          rate: { input: 4, output: 20, cacheRead: 1, cacheWrite: 5, cacheWrite1h: 8 },
+        });
+        assert.deepStrictEqual(yield* service.readModelRate({ model: "claude-unlisted" }), {
+          rate: null,
+        });
+        assert.deepStrictEqual(yield* service.readModelRate({ model: "claude-override" }), {
+          rate: { input: 2, output: 4, cacheRead: 2, cacheWrite: 2, cacheWrite1h: 2 },
+        });
+      }).pipe(
+        Effect.provide(
+          layerService({
+            prefix: "model-rate",
+            home,
+            settings: {
+              ...settings,
+              usagePriceOverrides: {
+                "claude-override": {
+                  inputCostPerMillionTokens: 2,
+                  outputCostPerMillionTokens: 4,
+                },
+              },
+            },
+            ratesResponse: () =>
+              Effect.succeed(
+                Response.json({
+                  "claude-listed": {
+                    input_cost_per_token: 4 / 1_000_000,
+                    output_cost_per_token: 20 / 1_000_000,
+                    cache_read_input_token_cost: 1 / 1_000_000,
+                    cache_creation_input_token_cost: 5 / 1_000_000,
+                    cache_creation_input_token_cost_above_1hr: 8 / 1_000_000,
+                  },
+                }),
+              ),
+          }),
+        ),
+      );
+    }).pipe(Effect.scoped),
+  );
+
   it.effect("counts compressed Codex rollouts across refresh, rewrites, and cache restarts", () =>
     Effect.gen(function* () {
       const { home, settings } = yield* setup;
