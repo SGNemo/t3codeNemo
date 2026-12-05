@@ -2,6 +2,7 @@ import type {
   UsageCategoryCost,
   UsageCostSource,
   UsageModelPriceOverride,
+  UsageModelRate,
   UsageTokenTotals,
 } from "@t3tools/contracts";
 
@@ -314,6 +315,16 @@ export function lookupRate(table: RateTable, model: string): ModelRate | null {
     resolved.set(model, rate);
   }
   return rate;
+}
+
+export function ratesPerMillion(rate: TokenRates): UsageModelRate {
+  return {
+    input: rate.inputCostPerToken * 1_000_000,
+    output: rate.outputCostPerToken * 1_000_000,
+    cacheRead: rate.cacheReadCostPerToken * 1_000_000,
+    cacheWrite: rate.cacheCreationCostPerToken * 1_000_000,
+    cacheWrite1h: rate.cacheCreation1hCostPerToken * 1_000_000,
+  };
 }
 
 /** A priceable model the table has no rate for; a newer table may list it. */

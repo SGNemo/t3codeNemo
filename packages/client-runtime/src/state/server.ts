@@ -1816,6 +1816,11 @@ export function createServerEnvironmentAtoms<R, E>(
       tag: WS_METHODS.subscribeResourceTelemetry,
       idleTtlMs: 0,
     }),
+    usageModelRate: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:usage-model-rate",
+      tag: WS_METHODS.serverGetUsageModelRate,
+      staleTimeMs: 60 * 60_000,
+    }),
     resourceTelemetryHistory: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:server:resource-telemetry-history",
       tag: WS_METHODS.serverGetResourceTelemetryHistory,
