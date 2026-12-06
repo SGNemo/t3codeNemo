@@ -69,6 +69,24 @@ The desktop app bundles `t3` and sets it up on first launch (manage anytime unde
 
 Select a WSL distro in **Settings → Sharing & access** to run agents and projects inside WSL (install provider CLIs inside that distro). T3 Code manages its own server runtime inside WSL automatically.
 
+## Install the Nemo fork
+
+The commands above install upstream T3 Code, not this fork. This fork ships unsigned desktop builds through its own [GitHub Releases](https://github.com/SGNemo/t3codeNemo/releases):
+
+- **Linux**: `chmod +x ./T3-Code-*.AppImage && ./T3-Code-*.AppImage`
+- **macOS (Apple silicon)**: open the `.dmg`, drag the app to Applications, then run `xattr -cr "/Applications/T3 Code.app"` once. The build is not notarized, so macOS refuses to open it without that.
+- **Windows**: run the `.exe`. SmartScreen warns about an unknown publisher; choose **More info → Run anyway**. The Windows build has no WSL runtime.
+
+The app updates from this fork's releases, not upstream's. The fork's T3 Connect cloud features are off in these builds.
+
+To publish a build, run **Fork release** under the repository's **Actions** tab (**Run workflow**), or:
+
+```bash
+gh workflow run fork-release.yml
+```
+
+The release appears when the workflow finishes. Re-running with the same version replaces that release; pass a higher `version` to push an update to installed apps. To build locally instead, see [Desktop artifacts](../operations/00_development.md#desktop-artifacts).
+
 ## Mobile app
 
 Install from the [App Store](https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824) or [Google Play](https://play.google.com/store/apps/details?id=com.t3tools.t3code) (QR codes are also in **Settings → About → Mobile app**). The mobile app connects to a server on another machine via [remote access](./remote-access.md).

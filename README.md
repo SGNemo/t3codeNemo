@@ -39,6 +39,8 @@ It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, M
 
 ## Install
 
+> This repository is the Nemo fork. The commands below install upstream T3 Code; for the fork's own builds see [Install the Nemo fork](./docs/user/install.md#install-the-nemo-fork).
+
 ### Desktop app
 
 [Download T3 Code](https://t3.codes/download) for macOS, Windows, or Linux. You can also use a package manager:
