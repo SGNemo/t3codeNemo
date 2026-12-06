@@ -7,14 +7,15 @@ name: Fork release
 #   gh workflow run fork-release.yml
 #
 # The packaged app checks this repository's releases for updates, because
-# GITHUB_REPOSITORY is baked in at build time. Re-running with the same version
-# replaces that release; bump `version` to ship an update to installed apps.
+# GITHUB_REPOSITORY is baked in at build time. Every run raises the patch number
+# of apps/desktop/package.json's version by the run number, so installed apps
+# see each release as an update.
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release version. Empty uses the version in apps/desktop/package.json."
+        description: "Release version, plain 1.2.3. Empty adds the run number to the patch of apps/desktop/package.json's version."
         type: string
         default: ""
 
@@ -44,9 +45,11 @@ jobs:
         id: version
         env:
           INPUT_VERSION: ${{ inputs.version }}
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
           set -euo pipefail
-          version="${INPUT_VERSION:-$(node -p "require('./apps/desktop/package.json').version")}"
+          IFS=. read -r major minor patch < <(node -p "require('./apps/desktop/package.json').version")
+          version="${INPUT_VERSION:-$major.$minor.$((patch + RUN_NUMBER))}"
           if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::version must look like 1.2.3 (got '$version'); a suffix would make the updater look for a differently named feed."
             exit 1
