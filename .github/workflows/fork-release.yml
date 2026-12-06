@@ -115,18 +115,7 @@ jobs:
             --target "${{ matrix.target }}" \
             --arch "${{ matrix.arch }}" \
             --build-version "${{ needs.version.outputs.version }}" \
-            --verbose \
-            ${{ matrix.platform == 'win' && '--keep-stage' || '' }}
-
-      - name: Count packaged files
-        if: failure() && matrix.platform == 'win'
-        shell: bash
-        run: |
-          for d in "$TEMP"/t3code-desktop-win-stage-*/app/dist/win-unpacked; do
-            echo "== $d"
-            find "$d" -type f | wc -l
-            find "$d" -type f | sed "s|^$d/||" | awk -F/ '{ if (NF>2) print $1"/"$2; else print $1 }' | sort | uniq -c | sort -rn | head -40
-          done
+            --verbose
 
       - name: Collect release assets
         shell: bash
