@@ -85,7 +85,7 @@ To publish a build, run **Fork release** under the repository's **Actions** tab 
 gh workflow run fork-release.yml
 ```
 
-The release appears when the workflow finishes. Re-running with the same version replaces that release; pass a higher `version` to push an update to installed apps. To build locally instead, see [Desktop artifacts](../operations/00_development.md#desktop-artifacts).
+The release appears when the workflow finishes. Every run gets a higher version than the last, so installed apps offer the new release as an update. To build locally instead, see [Desktop artifacts](../operations/00_development.md#desktop-artifacts).
 
 ## Mobile app
 
